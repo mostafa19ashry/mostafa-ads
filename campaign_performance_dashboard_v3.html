@@ -1,0 +1,178 @@
+
+<style>
+  .dash { padding: 1rem 0; font-family: var(--font-sans); }
+  .section-label { font-size: 12px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 10px; font-weight: 500; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+  .metric-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px; }
+  .metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+  .metric-sub { font-size: 11px; color: var(--color-text-tertiary); margin: 2px 0 0; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 1.5rem; }
+  .chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+  .chart-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin: 0 0 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; font-size: 11px; color: var(--color-text-secondary); }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+  @media (max-width: 520px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+
+<div class="dash">
+  <h2 class="sr-only">Campaign performance dashboard with recalculated metrics based on total spend of $8,687.94</h2>
+
+  <p class="section-label">Overall performance</p>
+  <div class="metric-grid">
+    <div class="metric">
+      <p class="metric-label">Total revenue</p>
+      <p class="metric-value">$76,000</p>
+      <p class="metric-sub">Gross</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">ROAS</p>
+      <p class="metric-value">8.75×</p>
+      <p class="metric-sub">Return on ad spend</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">Total orders</p>
+      <p class="metric-value">137</p>
+      <p class="metric-sub">Avg AOV $554.74</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">Total spend</p>
+      <p class="metric-value">$8,688</p>
+      <p class="metric-sub">After tax</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">Conv. rate</p>
+      <p class="metric-value">6.88%</p>
+      <p class="metric-sub">Across all campaigns</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">Marketing %</p>
+      <p class="metric-value">11.43%</p>
+      <p class="metric-sub">Of revenue</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">Net (before product cost)</p>
+      <p class="metric-value">$67,312</p>
+      <p class="metric-sub">Revenue − spend</p>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <p class="chart-title">Spend vs orders by campaign</p>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#3266ad"></span>Spend (after tax)</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>Orders ×10</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chart1" role="img" aria-label="Grouped bar chart comparing spend after tax and order count for three campaigns">best gift: $2501, 47 orders. my best box: $2910, 67 orders. best 4u: $2602, 23 orders.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <p class="chart-title">Conversion rate by campaign</p>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#BA7517"></span>Conv. rate %</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chart2" role="img" aria-label="Horizontal bar chart of conversion rates">best gift 6.32%, my best box 9.85%, best 4u 4.05%.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <p class="chart-title">Cost per order by campaign</p>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#993C56"></span>Cost per order ($)</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chart3" role="img" aria-label="Bar chart of cost per order">best gift $53.21, my best box $43.43, best 4u $113.14.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <p class="chart-title">Share of conversations</p>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#3266ad"></span>best gift</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>my best box</span>
+        <span><span class="legend-dot" style="background:#BA7517"></span>best 4u</span>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chart4" role="img" aria-label="Donut chart of conversation share">best gift 744 (37%), my best box 680 (34%), best 4u 568 (29%).</canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const labels = ['best gift','my best box','best 4u'];
+const gridColor = 'rgba(128,128,128,0.12)';
+const tickColor = '#888';
+
+new Chart(document.getElementById('chart1'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      { label: 'Spend (after tax)', data: [2500.76, 2909.55, 2602.11], backgroundColor: '#3266ad', borderRadius: 3 },
+      { label: 'Orders ×10', data: [470, 670, 230], backgroundColor: '#1D9E75', borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ctx.datasetIndex === 0 ? `$${ctx.raw.toFixed(2)}` : `${ctx.raw/10} orders` }
+    }},
+    scales: {
+      x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor }, autoSkip: false },
+      y: { ticks: { color: tickColor, font: { size: 11 }, callback: v => '$' + v.toLocaleString() }, grid: { color: gridColor } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart2'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{ data: [6.32, 9.85, 4.05], backgroundColor: '#BA7517', borderRadius: 3 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.raw}%` } } },
+    scales: {
+      x: { ticks: { color: tickColor, font: { size: 11 }, callback: v => v + '%' }, grid: { color: gridColor } },
+      y: { ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart3'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{ data: [53.21, 43.43, 113.14], backgroundColor: '#993C56', borderRadius: 3 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `$${ctx.raw}` } } },
+    scales: {
+      x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor }, autoSkip: false },
+      y: { ticks: { color: tickColor, font: { size: 11 }, callback: v => '$' + v }, grid: { color: gridColor } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart4'), {
+  type: 'doughnut',
+  data: {
+    labels: ['best gift (744)', 'my best box (680)', 'best 4u (568)'],
+    datasets: [{ data: [744, 680, 568], backgroundColor: ['#3266ad','#1D9E75','#BA7517'], borderWidth: 2, borderColor: 'transparent' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.raw} convos` } } },
+    cutout: '60%'
+  }
+});
+</script>
